@@ -1,0 +1,69 @@
+# ==============================================================================
+# rtun-client Configuration
+# ==============================================================================
+
+# Remote rtun-server address
+server_addr: "127.0.0.1:7000"
+
+# Optional HTTP proxy (for restricted corporate intranet or proxy-only environments)
+# Supports standard HTTP proxy, basic authentication, or environment variables HTTP_PROXY/http_proxy
+# Examples:
+#   http_proxy: "http://10.0.0.1:8080"
+#   http_proxy: "http://username:password@proxy.corp.com:8080"
+# http_proxy: "http://127.0.0.1:8080"
+
+# Pre-shared authentication token (must match server.yaml)
+token: "rtun-secret-token"
+
+# Default local host IP to forward traffic to
+local_host: "127.0.0.1"
+
+# Heartbeat ping interval in seconds
+heartbeat_secs: 15
+
+# Log level: "trace", "debug", "info", "warn", "error"
+log_level: "info"
+
+# Proxy rules and port range mappings
+# Supports:
+#   - Port ranges: "8000-8005"
+#   - Discrete ports: "8000,8080,9000"
+#   - Protocol: "tcp", "udp", or "both"
+proxies:
+  # 批量端口范围映射（8000..=8005 映射到内网 9000..=9005）
+  - name: "web-cluster"
+    protocol: "both"
+    remote_ports: "8000-8005"
+    local_ports: "9000-9005"
+
+  # 单端口映射示例（SSH）
+  - name: "ssh-service"
+    protocol: "tcp"
+    remote_ports: "8022"
+    local_ports: "22"
+
+  # DNS / UDP 服务映射示例
+  - name: "dns-service"
+    protocol: "udp"
+    remote_ports: "8053"
+    local_ports: "53"
+
+# ==============================================================================
+# P2P 直连穿透配置 (NAT Hole Punching & P2P Direct Tunnel)
+# ==============================================================================
+
+# P2P 服务端 (提供内网服务供其他节点直连访问)
+p2p_services:
+  - name: "p2p-ssh"              # 唯一的 P2P 服务名称
+    local_port: 22               # 本地目标服务端口 (如 SSH 22)
+    local_host: "127.0.0.1"      # 本地目标主机 (可选，默认 127.0.0.1)
+    password: "p2p-secret-key"   # 访问密钥 (访客需输入相同密钥)
+    fallback_to_relay: true      # UDP 打洞失败时是否自动降级为服务器中继 (默认 true)
+
+# P2P 访问端 / 访客端 (在本地监听端口，通过 P2P 穿透直连远程服务)
+p2p_visitors:
+  - name: "p2p-ssh"              # 目标 P2P 服务名称
+    bind_port: 18022             # 本地监听端口 (如访问 127.0.0.1:18022 直达远程 22)
+    bind_host: "127.0.0.1"       # 本地监听地址 (可选，默认 127.0.0.1)
+    password: "p2p-secret-key"   # 对应的访问密钥
+    fallback_to_relay: true      # UDP 打洞失败时是否自动降级为服务器中继 (默认 true)

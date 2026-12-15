@@ -1,0 +1,12 @@
+# ==============================================================================
+# rtun-server Configuration
+# ==============================================================================
+
+# Server control channel bind address and port
+bind_addr: "0.0.0.0:7000"
+
+# Pre-shared authentication token (must match the client token)
+token: "rtun-secret-token"
+
+# Log level: "trace", "debug", "info", "warn", "error"
+log_level: "info"
